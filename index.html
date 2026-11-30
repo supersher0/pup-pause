@@ -637,16 +637,16 @@ select{min-height:44px;border:2px solid var(--line);border-radius:12px;backgroun
   function buildContext(){
     var now=NOW(), T=ymd(now), m=+T.slice(5,7), dd=+T.slice(8,10), y=+T.slice(0,4), tn=dnum(T);
     var season=(m===12&&dd>=21)||m<3||(m===3&&dd<20)?'winter':(m<6||(m===6&&dd<21))?'spring':(m<9||(m===9&&dd<22))?'summer':'fall';
-    var theme=(m>=12||m<=2||(m===3&&dd<=10))?'winter':(m<=5)?'spring':(m<=8||(m===9&&dd<22))?'summer':'fall';
+    var theme=(m>=12||(m===11&&dd>=28)||m<=2||(m===3&&dd<=10))?'winter':(m<=5)?'spring':(m<=8||(m===9&&dd<22))?'summer':'fall';
     var st=sunTimes(now), dayLen=Math.round((st.set-st.rise)/6e4);
     var setLocal=+new Date(st.set).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:CAM.tz}).replace(':','');
     var diff=function(s){ return dnum(s)-tn; }, ds=function(d){ return ymd(d); };
     var ev={}, greet='', gArgs={};
     var hw=diff(y+'-10-31'); if(hw>=0&&hw<=7){ ev.halloween=1; greet=hw===0?'hw0':hw===1?'hw1':'hwN'; gArgs={n:hw}; }
-    var tg=nthDow(y,10,4,4), tgd=diff(ds(tg)); if((tgd>=-1&&tgd<=7)||(m===11&&!ev.halloween)){ ev.thanksgiving=1; if(tgd>=0&&tgd<=6&&!greet){ greet=tgd===0?'hThanks0':'hThanksN'; gArgs={n:tgd}; } }
+    var tg=nthDow(y,10,4,4), tgd=diff(ds(tg)); if((tgd>=-1&&tgd<=7)||(m===11&&!ev.halloween&&tgd>=-1)){ ev.thanksgiving=1; if(tgd>=0&&tgd<=6&&!greet){ greet=tgd===0?'hThanks0':'hThanksN'; gArgs={n:tgd}; } }
     var dv=FIXED.diwali[y]; if(dv){ var x=diff(dv); if(x>=-2&&x<=3){ ev.diwali=1; if(x>=-1&&x<=1&&!greet) greet='hDiwali'; } }
     var hk=FIXED.hanukkah[y]; if(hk&&within(T,hk[0],hk[1])){ ev.hanukkah=1; if(!greet) greet='hHanukkah'; }
-    if(m===12&&dd>=13&&dd<=30){ ev.holidays=1; if(!greet) greet=(dd>=23&&dd<=26)?'hXmas':'hHolidays'; }
+    if((m===12&&dd<=30)||(m===11&&tgd<-1)){ ev.holidays=1; if(!greet&&m===12&&dd>=13) greet=(dd>=23&&dd<=26)?'hXmas':'hHolidays'; }
     if((m===12&&dd===31)||(m===1&&dd<=7)){ ev.newyear=1; if(!greet){ greet='hNewYear'; gArgs={y:m===12?y+1:y}; } }
     var ln=FIXED.lny[y]; if(ln){ var x2=diff(ln); if(x2>=-2&&x2<=7){ ev.lny=1; if(x2>=-1&&x2<=3&&!greet) greet='hLNY'; } }
     if(m===2&&dd>=10&&dd<=14){ ev.valentine=1; if(dd===14&&!greet) greet='hValentine'; }
